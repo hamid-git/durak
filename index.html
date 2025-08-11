@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8" />
+    <title>Durak Kart Oyunu - Web App</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+        .card { 
+            display: inline-block; 
+            width: 80px; height: 120px; 
+            border: 1px solid #333; 
+            border-radius: 8px; 
+            margin: 10px; 
+            font-size: 36px; 
+            line-height: 120px; 
+            cursor: pointer; 
+            user-select: none;
+            background-color: white;
+            transition: background-color 0.3s;
+        }
+        .card.selected { background-color: lightgreen; }
+    </style>
+</head>
+<body>
+    <h1>Durak Kart Oyunu</h1>
+    <div id="cards-container"></div>
+    <button onclick="submitSelection()">Seçimi Göndər</button>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const cards = ["6♠", "7♠", "8♠", "9♠", "10♠", "J♠", "Q♠", "K♠", "A♠"];  // Sadə nümunə kartlar
+        const container = document.getElementById("cards-container");
+        const selectedCards = new Set();
+
+        function renderCards() {
+            container.innerHTML = "";
+            cards.forEach(card => {
+                const div = document.createElement("div");
+                div.className = "card";
+                div.textContent = card;
+                div.onclick = () => {
+                    if (selectedCards.has(card)) {
+                        selectedCards.delete(card);
+                        div.classList.remove("selected");
+                    } else {
+                        selectedCards.add(card);
+                        div.classList.add("selected");
+                    }
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function submitSelection() {
+            const selected = Array.from(selectedCards);
+            if (selected.length === 0) {
+                alert("Zəhmət olmasa, ən azı bir kart seçin!");
+                return;
+            }
+            // Seçimi backend-ə göndərmək üçün Telegram Web Apps API istifadə olunur
+            tg.sendData(JSON.stringify({ action: "cards_selected", cards: selected }));
+            alert("Seçimin göndərildi: " + selected.join(", "));
+        }
+
+        renderCards();
+    </script>
+</body>
+</html>
